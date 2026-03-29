@@ -1,0 +1,21 @@
+# Outputs de ejecución (artefactos, no código)
+outputs/
+src/outputs/
+
+# Variables de entorno
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+venv/
+env/
+
+# Archivos temporales de Office
+~$*
+
+# Datos generados
+*.xlsx
+*.csv

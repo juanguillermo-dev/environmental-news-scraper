@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Noticias Ambientales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Variables de color ─────────────────────────────────────────────── */
+    :root {
+      --forest:    #1c3a2a;
+      --leaf:      #2d6a4f;
+      --sage:      #52b788;
+      --mist:      #d8f3dc;
+      --bark:      #3d2b1f;
+      --soil:      #6b4c3b;
+      --parchment: #f7f3eb;
+      --cream:     #fdfaf4;
+      --amber:     #e9a84c;
+      --ember:     #c0392b;
+      --sky:       #74c0fc;
+      --mono-bg:   #0f1a14;
+      --mono-text: #b8d9c3;
+    }
+
+    /* ── Reset & base ───────────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--parchment);
+      background-image:
+        radial-gradient(ellipse at 10% 0%, rgba(82,183,136,.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 90% 100%, rgba(28,58,42,.08) 0%, transparent 55%);
+      min-height: 100vh;
+      color: var(--bark);
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    header {
+      background: var(--forest);
+      padding: 0 40px;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      box-shadow: 0 4px 24px rgba(0,0,0,.25);
+      position: relative;
+      overflow: hidden;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,.015) 0px,
+        rgba(255,255,255,.015) 1px,
+        transparent 1px,
+        transparent 10px
+      );
+      pointer-events: none;
+    }
+
+    .header-icon {
+      font-size: 3.2rem;
+      padding: 24px 28px 24px 0;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid rgba(255,255,255,.1);
+      margin-right: 28px;
+    }
+    .header-text { padding: 22px 0; }
+    .header-text h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.55rem;
+      color: var(--mist);
+      letter-spacing: -.01em;
+      line-height: 1.2;
+    }
+    .header-text h1 em {
+      font-style: italic;
+      color: var(--sage);
+    }
+    .header-text p {
+      font-size: .8rem;
+      color: rgba(216,243,220,.55);
+      margin-top: 5px;
+      font-weight: 300;
+      letter-spacing: .03em;
+    }
+
+    .header-badge {
+      margin-left: auto;
+      align-self: center;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 30px;
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .04em;
+      transition: all .4s ease;
+      border: 1px solid transparent;
+    }
+    .badge-idle     { background: rgba(255,255,255,.08); color: rgba(255,255,255,.5); border-color: rgba(255,255,255,.1); }
+    .badge-running  { background: rgba(233,168,76,.15); color: var(--amber); border-color: rgba(233,168,76,.3); }
+    .badge-finished { background: rgba(82,183,136,.2); color: var(--sage); border-color: rgba(82,183,136,.35); }
+    .badge-error    { background: rgba(192,57,43,.2); color: #e57368; border-color: rgba(192,57,43,.35); }
+    .badge-stopped  { background: rgba(192,57,43,.15); color: #e57368; border-color: rgba(192,57,43,.3); }
+
+    .badge-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .badge-running .badge-dot {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .4; transform: scale(.7); }
+    }
+
+    /* ── Main layout ─────────────────────────────────────────────────────── */
+    main {
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    /* ── Cards ───────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--cream);
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(28,58,42,.07), 0 0 0 1px rgba(28,58,42,.06);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(28,58,42,.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      color: var(--soil);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body { padding: 24px; }
+
+    /* ── Control buttons ─────────────────────────────────────────────────── */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 13px 30px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s ease;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      letter-spacing: -.01em;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background .15s;
+    }
+    .btn:hover:not(:disabled)::after { background: rgba(255,255,255,.1); }
+    .btn:active:not(:disabled) { transform: scale(.97); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .btn-start {
+      background: linear-gradient(135deg, var(--leaf), #1e5c3a);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(45,106,79,.35);
+    }
+    .btn-stop {
+      background: linear-gradient(135deg, #b83224, #8b2519);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(192,57,43,.3);
+    }
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: .78rem;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid rgba(28,58,42,.15);
+      color: var(--soil);
+      cursor: pointer;
+      transition: all .2s;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+    }
+    .btn-sm:hover { background: rgba(28,58,42,.06); }
+
+    /* ── Progress grid ───────────────────────────────────────────────────── */
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 14px;
+    }
+    .progress-item {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(28,58,42,.1);
+      background: var(--parchment);
+      transition: border-color .3s;
+    }
+    .progress-item.done {
+      border-color: rgba(82,183,136,.4);
+      background: rgba(82,183,136,.05);
+    }
+    .progress-label {
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--bark);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-transform: capitalize;
+    }
+    .progress-track {
+      background: rgba(28,58,42,.1);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--leaf), var(--sage));
+      transition: width .6s cubic-bezier(.34,1.56,.64,1);
+      width: 0%;
+    }
+    .progress-item.done .progress-fill { background: var(--sage); }
+    .progress-count {
+      font-size: .75rem;
+      color: var(--soil);
+      margin-top: 5px;
+      text-align: right;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── Terminal / Log console ──────────────────────────────────────────── */
+    #console {
+      background: var(--mono-bg);
+      background-image:
+        radial-gradient(ellipse at top left, rgba(82,183,136,.06) 0%, transparent 50%);
+      border-radius: 0 0 16px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: .8rem;
+      line-height: 1.75;
+      padding: 20px 22px;
+      height: 440px;
+      overflow-y: auto;
+      color: var(--mono-text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Custom scrollbar */
+    #console::-webkit-scrollbar { width: 6px; }
+    #console::-webkit-scrollbar-track { background: transparent; }
+    #console::-webkit-scrollbar-thumb { background: rgba(82,183,136,.2); border-radius: 3px; }
+    #console::-webkit-scrollbar-thumb:hover { background: rgba(82,183,136,.4); }
+
+    .log-line { display: block; padding: 0; animation: fadeIn .12s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; } }
+
+    /* Coloring by content */
+    .log-success  { color: #52b788; }
+    .log-error    { color: #e57368; }
+    .log-warning  { color: #e9a84c; }
+    .log-info     { color: #74c0fc; }
+    .log-sep      { color: #4a7a5a; }
+    .log-dim      { color: #4d7a5c; }
+    .log-default  { color: #b8d9c3; }
+
+    .console-placeholder {
+      color: #3d6b50;
+      font-style: italic;
+    }
+
+    /* ── Terminal prompt decoration ──────────────────────────────────────── */
+    .term-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .term-dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+    }
+    .td-red    { background: #ff5f57; }
+    .td-yellow { background: #ffbc2e; }
+    .td-green  { background: #28c840; }
+
+    /* ── Footer ──────────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: .75rem;
+      color: var(--soil);
+      opacity: .6;
+      letter-spacing: .02em;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── HEADER ──────────────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-icon">🌿</div>
+    <div class="header-text">
+      <h1>Monitor de Noticias <em>Ambientales</em></h1>
+      <p>Recopilación y categorización automática con inteligencia artificial · 6 categorías · 15 noticias c/u</p>
+    </div>
+    <div id="statusBadge" class="header-badge badge-idle">
+      <span class="badge-dot"></span>
+      <span id="badgeText">Inactivo</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── PANEL DE CONTROL ──────────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⚙️ Control del proceso</span>
+      </div>
+      <div class="card-body">
+        <div class="controls">
+          <button id="btnStart" class="btn btn-start" onclick="startScraping()">
+            ▶ &nbsp;Iniciar Scraping
+          </button>
+          <button id="btnStop" class="btn btn-stop" onclick="stopScraping()" disabled>
+            ■ &nbsp;Detener
+          </button>
+          <span style="margin-left:8px; font-size:.82rem; color:var(--soil); font-weight:300;">
+            Los resultados se guardan automáticamente en <code style="background:rgba(0,0,0,.05); padding:2px 6px; border-radius:4px; font-family:'DM Mono',monospace; font-size:.78rem;">outputs/categorias_ia/</code>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROGRESO POR CATEGORÍA ────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📊 Progreso por categoría</span>
+        <span style="font-size:.78rem; color:var(--soil); font-weight:400;">Objetivo: 15 noticias por categoría</span>
+      </div>
+      <div class="card-body">
+        <div class="progress-grid" id="progressGrid"></div>
+      </div>
+    </div>
+
+    <!-- ── CONSOLA DE ACTIVIDAD ──────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="term-header">
+          <span class="term-dot td-red"></span>
+          <span class="term-dot td-yellow"></span>
+          <span class="term-dot td-green"></span>
+          <span class="card-title" style="margin-left:6px;">📋 Registro de actividad en tiempo real</span>
+        </div>
+        <button class="btn-sm" onclick="clearConsole()">🗑 Limpiar</button>
+      </div>
+      <div id="console">
+        <span class="console-placeholder">El registro del proceso aparecerá aquí en cuanto hagas clic en "Iniciar Scraping"...</span>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    Sistema de monitoreo ambiental con IA &nbsp;·&nbsp; Los archivos Excel y CSV se actualizan automáticamente durante la ejecución
+  </footer>
+
+  <!-- ── JAVASCRIPT ─────────────────────────────────────────────────────── -->
+  <script>
+    // ── Categorías y estado de progreso ──────────────────────────────────
+    const CATEGORIES = [
+      "Transiciones y transformaciones",
+      "Cambio global: policrisis",
+      "Descarbonización",
+      "Justicia ambiental climática",
+      "Cultura",
+      "Crítica sistémica"
+    ];
+
+    const progress = {};
+    CATEGORIES.forEach(c => progress[c] = 0);
+
+    let ws = null;
+
+    // ── Renderizar la grilla de progreso ─────────────────────────────────
+    function renderProgress() {
+      const grid = document.getElementById('progressGrid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const n   = progress[cat] || 0;
+        const pct = Math.min(Math.round((n / 15) * 100), 100);
+        const done = n >= 15;
+        return `
+          <div class="progress-item ${done ? 'done' : ''}">
+            <div class="progress-label">
+              <span>${done ? '✅' : '🔄'}</span>
+              ${cat}
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="progress-count">${n} / 15</div>
+          </div>`;
+      }).join('');
+    }
+
+    renderProgress();
+
+    // ── Actualizar progreso leyendo las líneas del log ────────────────────
+    // Detecta líneas como:  📈 Progreso de 'descarbonización': 3/15
+    function parseProgressFromLine(line) {
+      const match = line.match(/Progreso de '([^']+)':\s*(\d+)\/15/i);
+      if (!match) return;
+      const catName = match[1].trim().toLowerCase();
+      const count   = parseInt(match[2]);
+      const cat = CATEGORIES.find(c => c.toLowerCase() === catName);
+      if (cat) {
+        progress[cat] = count;
+        renderProgress();
+      }
+    }
+
+    // ── Colorear las líneas del log ───────────────────────────────────────
+    function lineClass(line) {
+      if (/✅|💾|🎉|guardada|exitosamente/i.test(line)) return 'log-success';
+      if (/❌|Error|error|failed/i.test(line))           return 'log-error';
+      if (/⚠️|⭕|omitiendo|descartada/i.test(line))     return 'log-warning';
+      if (/🤖|🔎|📡|🎨|🌍|🚀/i.test(line))             return 'log-info';
+      if (/={3,}|-{3,}/i.test(line))                     return 'log-sep';
+      if (/^\s*$/.test(line))                             return 'log-dim';
+      return 'log-default';
+    }
+
+    // ── Agregar una línea al log ──────────────────────────────────────────
+    function appendLog(line) {
+      const el = document.getElementById('console');
+
+      // Quitar el placeholder al primer mensaje real
+      const placeholder = el.querySelector('.console-placeholder');
+      if (placeholder) el.innerHTML = '';
+
+      const span = document.createElement('span');
+      span.className = 'log-line ' + lineClass(line);
+      span.textContent = line;
+      el.appendChild(span);
+      el.appendChild(document.createTextNode('\n'));
+
+      // Auto-scroll al fondo
+      el.scrollTop = el.scrollHeight;
+
+      // Intentar parsear progreso
+      parseProgressFromLine(line);
+    }
+
+    // ── Actualizar la insignia de estado ─────────────────────────────────
+    function setStatus(state) {
+      const badge    = document.getElementById('statusBadge');
+      const text     = document.getElementById('badgeText');
+      const btnStart = document.getElementById('btnStart');
+      const btnStop  = document.getElementById('btnStop');
+
+      const map = {
+        idle:     { label:'Inactivo',      cls:'badge-idle',     start:false, stop:true  },
+        running:  { label:'En ejecución…', cls:'badge-running',  start:true,  stop:false },
+        finished: { label:'Completado',    cls:'badge-finished', start:false, stop:true  },
+        error:    { label:'Error',         cls:'badge-error',    start:false, stop:true  },
+        stopped:  { label:'Detenido',      cls:'badge-stopped',  start:false, stop:true  },
+      };
+
+      const s = map[state] || map.idle;
+      badge.className = 'header-badge ' + s.cls;
+      text.textContent = s.label;
+      btnStart.disabled = s.start;
+      btnStop.disabled  = s.stop;
+    }
+
+    // ── Limpiar la consola ────────────────────────────────────────────────
+    function clearConsole() {
+      document.getElementById('console').innerHTML =
+        '<span class="console-placeholder">Registro limpiado. Listo para una nueva ejecución...</span>';
+    }
+
+    // ── INICIAR SCRAPING ──────────────────────────────────────────────────
+    function startScraping() {
+      // Resetear progreso
+      CATEGORIES.forEach(c => progress[c] = 0);
+      renderProgress();
+
+      const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${protocol}//${location.host}/ws`);
+
+      ws.onopen = () => {
+        ws.send('start');
+        setStatus('running');
+        appendLog('🚀 Conectado al servidor. Iniciando proceso de scraping…');
+        appendLog('');
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+
+          if (data.type === 'log') {
+            appendLog(data.message);
+
+          } else if (data.type === 'status') {
+            if (data.message === 'started') {
+              // ya estamos en running, nada que hacer
+            } else if (data.message === 'finished') {
+              setStatus('finished');
+              appendLog('');
+              appendLog('🎉 ¡Proceso completado exitosamente! Revisa la carpeta outputs/categorias_ia/');
+
+            } else if (data.message === 'error') {
+              setStatus('error');
+              appendLog(`❌ El proceso terminó con un error (código ${data.code})`);
+            }
+
+          } else if (data.type === 'error') {
+            setStatus('error');
+            appendLog(`❌ ${data.message}`);
+          }
+
+        } catch (_) {
+          // Si el mensaje no es JSON, mostrarlo directamente
+          appendLog(event.data);
+        }
+      };
+
+      ws.onclose = () => {
+        const btnStop = document.getElementById('btnStop');
+        if (!btnStop.disabled) {
+          // Se cerró mientras corría → considerarlo detenido
+          setStatus('stopped');
+        }
+      };
+
+      ws.onerror = () => {
+        setStatus('error');
+        appendLog('❌ Error de conexión con el servidor. Asegúrate de que el servidor sigue activo.');
+      };
+    }
+
+    // ── DETENER SCRAPING ──────────────────────────────────────────────────
+    async function stopScraping() {
+      if (ws) {
+        ws.close();
+        ws = null;
+      }
+      try {
+        const res = await fetch('/stop', { method: 'POST' });
+        const data = await res.json();
+        if (data.stopped) {
+          setStatus('stopped');
+          appendLog('');
+          appendLog('⛔ Proceso detenido manualmente por el usuario.');
+        }
+      } catch (e) {
+        appendLog('❌ No se pudo detener el proceso: ' + e.message);
+      }
+    }
+  </script>
+
+</body>
+</html>

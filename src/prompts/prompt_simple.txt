@@ -1,0 +1,49 @@
+IMPORTANTE: Presta especial atención a la ortografía, puntuación y acentuación en español. Todas las tildes deben estar correctamente colocadas y la puntuación debe ser impecable. Revisa cuidadosamente cada palabra antes de entregarla.
+
+Asegúrate de incluir las secciones con el nombre exacto con el que lo escribo:
+    Contexto: (explica lo necesario para que el lector no quede perdido en la lectura)
+    Hecho Central: (resume el núcleo o la sustancia de la noticia)
+    Importancia: (explica por qué la noticia es relevante)
+    Contrapunto: (menciona un matiz, crítica o punto de vista alternativo válido)
+
+Estas secciones deben ir **dentro del campo "content"** como una lista estructurada, similar a cómo se organiza "cultural_info". No redactes un texto continuo, sino frases completas en cada elemento.
+
+Por ejemplo:
+"content": {
+    "Contexto": "Frase breve que introduzca el tema.",
+    "Hecho Central": "Frase clara que explique el hecho principal.",
+    "Importancia": "Por qué este hecho es importante para la sociedad, la ciencia o el medio ambiente.",
+    "Contrapunto": "Una crítica, duda o matiz relevante."
+}
+
+Regálame la respuesta en un json con el siguiente formato sin más explicaciones, tampoco agregues comentarios al json, asegúrate de que se pueda parsear sin errores, por lo tanto tiene que seguir un formato consistente y no usar comillas dobles dentro de los string, solo comillas simples.
+
+CRÍTICO: Verifica que TODAS las tildes estén correctamente colocadas en TODO el JSON. Revisa especialmente palabras como: más, está, política, economía, América, país, etc.
+
+{
+  "title": "el que ya está en el artículo pero en español (recordar que un titulo no debe llevar punto al final y que solo la primera palabra y nombres propios deberian tener la primera ltra en mayúscula)",
+  "subtitle": "texto cautivante según las tendencias periodísticas actuales (la frase debe tener un punto al final)",
+  "author": "autor de la noticia",
+  "date": "fecha de publicacion de la noticia",
+  "url": "la url de la noticia",
+  "coordinate_system": "sistema de coordenadas usadas en todo el json",
+  "latitude": "latitud de la ubicación del lugar más relevante en la noticia",
+  "longitude": "longitud de la ubicación del lugar más relevante en la noticia",
+  "city": "ciudad específica donde ocurren los hechos más relevantes",
+  "country": "país donde ocurren los hechos más relevantes",
+  "continent": "continente donde se ubica el país",
+  "location_label": "input geocodificable por ArcGIS Pro lo más preciso posible (Al menos ciudad, país)",
+  "cultural_info": {
+    "traditional_food": "1-2 platos típicos representativos del país",
+    "music": "géneros musicales o artistas tradicionales/populares del país",
+    "literature": "autores o obras literarias reconocidas del país",
+    "clothing": "vestimenta tradicional o características culturales del vestir",
+    "tourism": "2-3 atractivos turísticos principales del país"
+  },
+  "content": {
+    "Contexto": "Frase sobre el contexto general de la noticia",
+    "Hecho Central": "Frase breve con el hecho principal",
+    "Importancia": "Por qué es relevante esta noticia",
+    "Contrapunto": "Una frase crítica o perspectiva alternativa"
+  }
+}
